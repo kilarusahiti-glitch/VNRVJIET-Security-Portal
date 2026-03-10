@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+</head>
+<body class="dashboard-layout">
+    
+    <aside class="sidebar glass">
+        <div class="logo">
+            <h2>VNR<span>🛡️</span></h2>
+            <p>Mentor Portal</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="approvals.html">Approvals</a></li>
+        </ul>
+        <button onclick="logout()" class="btn-outline w-full" style="margin-top:auto">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h2>Welcome, Mentor <span id="mentor-name"></span></h2>
+        </div>
+
+        <div class="dash-cards">
+            <div class="dash-card glass">
+                <h4>Pending Approvals</h4>
+                <div class="value" id="pend-count">...</div>
+            </div>
+            <div class="dash-card glass">
+                <h4>Total Students Monitored</h4>
+                <div class="value" id="tot-std">...</div>
+            </div>
+        </div>
+
+        <h3>Recent Student Logs</h3>
+        <div class="table-container glass" style="margin-top:1rem">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Student Name</th>
+                        <th>Roll No</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-table">
+                </tbody>
+            </table>
+        </div>
+        
+        <script>
+            if(localStorage.getItem('role') !== 'mentor') window.location.href='../../login.html';
+        </script>
+        <script src="../../js/api.js"></script>
+        <script>
+            async function loadDashboard() {
+                try {
+                    const user = JSON.parse(localStorage.getItem('user'));
+                    if(user) document.getElementById('mentor-name').innerText = user.name;
+
+                    const approvals = await API.get('/mentor/approvals');
+                    document.getElementById('pend-count').innerText = approvals.length;
+
+                    const logs = await API.get('/mentor/logs');
+                    
+                    const uniqueStudents = new Set(logs.filter(l => l.userID).map(l => l.userID._id));
+                    document.getElementById('tot-std').innerText = uniqueStudents.size;
+
+                    const tbody = document.getElementById('logs-table');
+                    tbody.innerHTML = logs.slice(0, 10).map(log => {
+                        const sName = log.userID ? log.userID.name : 'Unknown';
+                        const sRoll = log.userID ? log.userID.rollNumber : '-';
+                        return `
+                        <tr>
+                            <td>${new Date(log.createdAt).toLocaleDateString()}</td>
+                            <td>${sName}</td>
+                            <td>${sRoll}</td>
+                            <td>${log.entryTime ? new Date(log.entryTime).toLocaleTimeString() : '-'}</td>
+                            <td>${log.exitTime ? new Date(log.exitTime).toLocaleTimeString() : 'In Campus'}</td>
+                        </tr>
+                    `}).join('');
+                } catch(e) { console.error(e); }
+            }
+            loadDashboard();
+        </script>
+    </main>
+</body>
+</html>

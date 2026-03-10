@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/main.css">
+    <link rel="stylesheet" href="./css/login.css">
+</head>
+<body>
+    <div class="glass-orb orb-1"></div>
+    
+    <div class="container">
+        <div class="login-box glass" style="max-width: 500px;">
+            <h2>Student Registration</h2>
+            <form id="register-form">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="input-group">
+                    <label>Roll Number</label>
+                    <input type="text" id="reg-roll" required>
+                </div>
+                <div class="input-group">
+                    <label>Department</label>
+                    <select id="reg-dept" required>
+                        <option value="CSE">CSE</option>
+                        <option value="ECE">ECE</option>
+                        <option value="EEE">EEE</option>
+                        <option value="MECH">MECH</option>
+                        <option value="CIVIL">CIVIL</option>
+                        <option value="IT">IT</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="reg-phone" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Register</button>
+            </form>
+            <div class="error-msg" id="reg-error-msg"></div>
+            <p style="text-align:center;margin-top:15px"><a href="./login.html?role=student">Back to Login</a></p>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('reg-name').value,
+                rollNumber: document.getElementById('reg-roll').value,
+                department: document.getElementById('reg-dept').value,
+                email: document.getElementById('reg-email').value,
+                phone: document.getElementById('reg-phone').value,
+                password: document.getElementById('reg-pass').value
+            };
+            try {
+                const res = await API.post('/auth/student/register', data);
+                if (res.message === 'Student registered successfully') {
+                    alert('Registration complete! Please login.');
+                    window.location.href = './login.html?role=student';
+                }
+            } catch (err) {
+                document.getElementById('reg-error-msg').innerText = err.message || 'Registration failed';
+            }
+        });
+    </script>
+</body>
+</html>

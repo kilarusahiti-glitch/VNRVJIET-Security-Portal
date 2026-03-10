@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+</head>
+<body class="dashboard-layout">
+    
+    <aside class="sidebar glass">
+        <div class="logo">
+            <h2>VNR<span>🛡️</span></h2>
+            <p>Student Portal</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="idcard.html">Digital ID Card</a></li>
+            <li><a href="gatepass.html">Gate Pass</a></li>
+            <li><a href="history.html">History</a></li>
+        </ul>
+        <button onclick="logout()" class="btn-outline w-full" style="margin-top:auto">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h2>Welcome, <span id="student-name">...</span></h2>
+        </div>
+
+        <div class="dash-cards">
+            <div class="dash-card glass">
+                <h4>Department</h4>
+                <div class="value" id="student-dept">...</div>
+            </div>
+            <div class="dash-card glass">
+                <h4>Roll Number</h4>
+                <div class="value" id="student-roll">...</div>
+            </div>
+            <div class="dash-card glass">
+                <h4>Recent Gate Pass</h4>
+                <div class="value" id="student-gp" style="font-size:1.5rem">Loading...</div>
+            </div>
+        </div>
+        
+        <script>
+            // Check auth
+            if(localStorage.getItem('role') !== 'student') window.location.href='../../login.html';
+        </script>
+        <script src="../../js/api.js"></script>
+        <script>
+            async function loadDashboard() {
+                try {
+                    const profile = await API.get('/student/profile');
+                    document.getElementById('student-name').innerText = profile.name;
+                    document.getElementById('student-dept').innerText = profile.department;
+                    document.getElementById('student-roll').innerText = profile.rollNumber;
+                    
+                    const passes = await API.get('/student/gatepass');
+                    if(passes.length > 0) {
+                        const status = passes[0].status;
+                        let clr = "white";
+                        if(status === 'Approved') clr = "var(--success)";
+                        if(status === 'Rejected') clr = "var(--danger)";
+                        if(status === 'Pending') clr = "var(--warning)";
+                        document.getElementById('student-gp').innerHTML = `<span style="color:${clr}">${status}</span>`;
+                    } else {
+                        document.getElementById('student-gp').innerText = "None";
+                    }
+                } catch(e) { console.error(e); }
+            }
+            loadDashboard();
+        </script>
+    </main>
+
+</body>
+</html>

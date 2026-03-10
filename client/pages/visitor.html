@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Entry Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+    <div class="glass-orb orb-1"></div>
+    <div class="glass-orb orb-2"></div>
+
+    <nav class="navbar glass">
+        <div class="logo">
+            <a href="../index.html" style="text-decoration:none; color:inherit">
+                <h1>VNR<span>🛡️</span>JIET</h1>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="../index.html" class="btn-outline">Back to Home</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container" style="align-items: flex-start; margin-top: 2rem;">
+        <div class="login-box glass" id="vis-form-card" style="max-width: 500px;">
+            <h2>Register Visitor Entry</h2>
+            <form id="visitor-form">
+                <div class="input-group">
+                    <label>Visitor Name</label>
+                    <input type="text" id="v-name" required>
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="v-phone" required>
+                </div>
+                <div class="input-group">
+                    <label>Person to Meet</label>
+                    <input type="text" id="v-meet" required>
+                </div>
+                <div class="input-group">
+                    <label>Purpose</label>
+                    <input type="text" id="v-purp" required>
+                </div>
+                <button type="submit" class="btn-primary w-full">Generate Visitor Pass</button>
+            </form>
+            <div class="error-msg" id="v-error"></div>
+        </div>
+
+        <div class="login-box glass" id="vis-qr-card" style="display:none; max-width: 500px; text-align: center;">
+            <h2>Visitor Temporary Pass</h2>
+            <div style="background: white; padding: 1rem; border-radius: 8px; display: inline-block; margin-bottom: 1rem;">
+                <img id="v-qr-img" src="" alt="QR">
+            </div>
+            <h3><span id="v-disp-name"></span></h3>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Please show this QR to the gate scanner.</p>
+            <button class="btn-primary w-full" onclick="window.location.reload()">Register Another Visitor</button>
+        </div>
+    </div>
+
+    <script>
+        // Use full URL to bypass auth token requirement for public route
+        const API_URL = 'http://localhost:5000/api';
+    </script>
+    <script>
+        document.getElementById('visitor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('v-name').value,
+                phone: document.getElementById('v-phone').value,
+                personToMeet: document.getElementById('v-meet').value,
+                purpose: document.getElementById('v-purp').value
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/visitor/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if(!response.ok) throw new Error(result.message);
+
+                document.getElementById('vis-form-card').style.display = 'none';
+                document.getElementById('vis-qr-card').style.display = 'block';
+                document.getElementById('v-qr-img').src = result.qrCode;
+                document.getElementById('v-disp-name').innerText = result.visitor.name;
+
+            } catch (err) {
+                document.getElementById('v-error').innerText = err.message || 'Error occurred';
+            }
+        });
+    </script>
+</body>
+</html>

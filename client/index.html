@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VNRVJIET Security Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/main.css">
+</head>
+<body>
+    <div class="glass-orb orb-1"></div>
+    <div class="glass-orb orb-2"></div>
+    
+    <nav class="navbar glass">
+        <div class="logo">
+            <h1>VNR<span>🛡️</span>JIET</h1>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="./pages/visitor.html" class="btn-outline">Visitor Entry</a></li>
+            <li><a href="./pages/scanner.html" class="btn-primary">Gate Scanner</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Smart Campus Entry <br> <span>Made Digital.</span></h1>
+            <p class="hero-subtitle">Secure, fast, and organized entry for students, mentors, and visitors to the campus.</p>
+            
+            <div class="login-cards">
+                <a href="./login.html?role=student" class="login-card glass">
+                    <div class="icon">🧑‍🎓</div>
+                    <h3>Student Portal</h3>
+                    <p>Get your digital ID & gate pass</p>
+                </a>
+                
+                <a href="./login.html?role=mentor" class="login-card glass">
+                    <div class="icon">👨‍🏫</div>
+                    <h3>Mentor Portal</h3>
+                    <p>Approve gate passes & manage students</p>
+                </a>
+                
+                <a href="./login.html?role=admin" class="login-card glass">
+                    <div class="icon">🛡️</div>
+                    <h3>Admin Portal</h3>
+                    <p>Monitor security & visitor logs</p>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <script src="./js/api.js"></script>
+</body>
+</html>

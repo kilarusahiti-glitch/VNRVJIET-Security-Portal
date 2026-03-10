@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital ID - Student</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+</head>
+<body class="dashboard-layout">
+    
+    <aside class="sidebar glass">
+        <div class="logo">
+            <h2>VNR<span>🛡️</span></h2>
+            <p>Student Portal</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="idcard.html" class="active">Digital ID Card</a></li>
+            <li><a href="gatepass.html">Gate Pass</a></li>
+            <li><a href="history.html">History</a></li>
+        </ul>
+        <button onclick="logout()" class="btn-outline w-full" style="margin-top:auto">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h2>Digital ID Card</h2>
+        </div>
+
+        <div class="qr-card-container">
+            <div class="id-card">
+                <div class="id-card-content">
+                    <div class="id-avatar">🧑‍🎓</div>
+                    <div class="id-name" id="card-name">...</div>
+                    <div class="id-role" id="card-dept">...</div>
+                    <div style="font-size:0.9rem; margin-bottom:1rem" id="card-roll">...</div>
+                    <div class="qr-placeholder">
+                        <img id="qr-img" src="" alt="QR Code" style="display:none;">
+                        <button id="gen-btn" class="btn-primary" onclick="generateQR()" style="margin-top:60px">Generate QR</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script src="../../js/api.js"></script>
+        <script>
+            async function loadID() {
+                const profile = await API.get('/student/profile');
+                document.getElementById('card-name').innerText = profile.name;
+                document.getElementById('card-dept').innerText = profile.department + ' Dept';
+                document.getElementById('card-roll').innerText = 'Roll No: ' + profile.rollNumber;
+                if(profile.qrCode) {
+                    document.getElementById('qr-img').src = profile.qrCode;
+                    document.getElementById('qr-img').style.display = 'block';
+                    document.getElementById('gen-btn').style.display = 'none';
+                }
+            }
+            async function generateQR() {
+                try {
+                    const res = await API.get('/student/qrcode');
+                    document.getElementById('qr-img').src = res.qrCode;
+                    document.getElementById('qr-img').style.display = 'block';
+                    document.getElementById('gen-btn').style.display = 'none';
+                } catch(e) { alert(e.message); }
+            }
+            loadID();
+        </script>
+    </main>
+
+</body>
+</html>

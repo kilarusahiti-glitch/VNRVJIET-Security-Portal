@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-layout">
+    
+    <aside class="sidebar glass">
+        <div class="logo">
+            <h2>VNR<span>🛡️</span></h2>
+            <p>Admin Portal</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class="active">Analytics Dashboard</a></li>
+            <li><a href="users.html">User Management</a></li>
+            <li><a href="logs.html">Security Logs</a></li>
+        </ul>
+        <button onclick="logout()" class="btn-outline w-full" style="margin-top:auto">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h2>Security Command Center</h2>
+        </div>
+
+        <div class="dash-cards">
+            <div class="dash-card glass">
+                <h4>Total Students</h4>
+                <div class="value" id="tot-std">...</div>
+            </div>
+            <div class="dash-card glass">
+                <h4>Total Mentors</h4>
+                <div class="value" id="tot-men">...</div>
+            </div>
+            <div class="dash-card glass">
+                <h4>Visitors Today</h4>
+                <div class="value" id="tot-vis">...</div>
+            </div>
+            <div class="dash-card glass" style="border-left: 4px solid var(--warning)">
+                <h4>Pending Gate Passes</h4>
+                <div class="value" id="pend-pass">...</div>
+            </div>
+        </div>
+
+        <div class="glass" style="padding: 1.5rem; height: 350px">
+            <canvas id="analyticsChart"></canvas>
+        </div>
+        
+        <script>
+            if(localStorage.getItem('role') !== 'admin') window.location.href='../../login.html';
+        </script>
+        <script src="../../js/api.js"></script>
+        <script>
+            async function loadDashboard() {
+                try {
+                    const data = await API.get('/admin/analytics');
+                    document.getElementById('tot-std').innerText = data.totalStudents;
+                    document.getElementById('tot-men').innerText = data.totalMentors;
+                    document.getElementById('tot-vis').innerText = data.visitorsToday;
+                    document.getElementById('pend-pass').innerText = data.pendingGatePasses;
+
+                    const ctx = document.getElementById('analyticsChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Students', 'Mentors', 'Visitors Today', 'Pending Passes'],
+                            datasets: [{
+                                label: 'Platform Stats',
+                                data: [data.totalStudents, data.totalMentors, data.visitorsToday, data.pendingGatePasses],
+                                backgroundColor: [
+                                    'rgba(108, 99, 255, 0.6)',
+                                    'rgba(0, 217, 255, 0.6)',
+                                    'rgba(16, 185, 129, 0.6)',
+                                    'rgba(245, 158, 11, 0.6)'
+                                ],
+                                borderColor: [
+                                    'rgba(108, 99, 255, 1)',
+                                    'rgba(0, 217, 255, 1)',
+                                    'rgba(16, 185, 129, 1)',
+                                    'rgba(245, 158, 11, 1)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } },
+                                x: { grid: { display: false }, ticks: { color: '#94A3B8' } }
+                            }
+                        }
+                    });
+                } catch(e) { console.error(e); }
+            }
+            loadDashboard();
+        </script>
+    </main>
+</body>
+</html>

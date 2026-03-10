@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gate Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        .scanner-layout {
+            display: flex;
+            height: 100vh;
+            background: var(--bg-dark);
+        }
+        .scanner-left {
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .scanner-right {
+            width: 400px;
+            background: var(--card-bg);
+            border-left: 1px solid var(--glass-border);
+            padding: 2rem;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+        }
+        #reader {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 30px rgba(108, 99, 255, 0.3);
+        }
+        .res-card {
+            background: var(--glass-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid var(--glass-border);
+        }
+        .res-succ { border-left: 4px solid var(--success); }
+        .res-err { border-left: 4px solid var(--danger); }
+        .res-warn { border-left: 4px solid var(--warning); }
+    </style>
+</head>
+<body class="scanner-layout">
+
+    <div class="scanner-left glass">
+        <h2 style="margin-bottom: 2rem; font-size:2.5rem; text-align:center">Gate Security Scanner</h2>
+        <div id="reader"></div>
+        <p style="margin-top:2rem; color:var(--text-muted)">Point camera at Student or Visitor QR code</p>
+    </div>
+
+    <div class="scanner-right">
+        <div style="display: flex; justify-content: space-between; align-items:center; margin-bottom: 2rem;">
+            <h2>Recent Scans</h2>
+            <a href="../index.html" class="btn-outline" style="padding: 0.5rem 1rem">Exit</a>
+        </div>
+
+        <div id="scan-results">
+            <!-- Scan results injected here -->
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const scanResults = document.getElementById('scan-results');
+        let html5QrcodeScanner;
+        let isProcessing = false;
+
+        async function onScanSuccess(decodedText, decodedResult) {
+            if (isProcessing) return; // Debounce
+            isProcessing = true;
+            html5QrcodeScanner.pause(true);
+
+            try {
+                const response = await fetch(`${API_URL}/gate/scan`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ qrData: decodedText })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    addResultCard(data.message, 'res-err', '❌ Access Denied');
+                } else {
+                    let details = '';
+                    if (data.student) details = `${data.student.name} (${data.student.rollNumber || data.student.department})`;
+                    if (data.visitor) details = `${data.visitor.name} (To meet: ${data.visitor.personToMeet})`;
+                    addResultCard(`${data.message} - ${data.action}<br><b>${details}</b>`, 'res-succ', '✅ Verified');
+                }
+            } catch (err) {
+                addResultCard('Invalid QR or Server Error', 'res-err', '❌ Error');
+            }
+
+            setTimeout(() => {
+                isProcessing = false;
+                html5QrcodeScanner.resume();
+            }, 3000); // Wait 3s before next scan
+        }
+
+        function onScanFailure(error) {
+            // handle scan failure lightly
+        }
+
+        function addResultCard(msg, classType, title) {
+            const time = new Date().toLocaleTimeString();
+            const card = document.createElement('div');
+            card.className = `res-card ${classType}`;
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem">
+                    <strong>${title}</strong>
+                    <span style="color:var(--text-muted); font-size:0.8rem">${time}</span>
+                </div>
+                <p style="font-size:0.95rem">${msg}</p>
+            `;
+            scanResults.prepend(card);
+            // Keep only latest 5
+            if (scanResults.children.length > 5) {
+                scanResults.removeChild(scanResults.lastChild);
+            }
+        }
+
+        window.onload = () => {
+            html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader",
+                { fps: 10, qrbox: {width: 250, height: 250} },
+                /* verbose= */ false
+            );
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/login.css">
+</head>
+<body>
+    <div class="glass-orb orb-1"></div>
+    <div class="glass-orb orb-2"></div>
+
+    <div class="login-container">
+        <div class="login-box glass">
+            <h2 id="login-title">Mentor Registration</h2>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" value="mentor@vnrvjiet.in" readonly>
+                    <small style="color: #94a3b8;">Fixed email for mentor registration</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" id="department" placeholder="Enter your department" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="btn-primary w-full">Register</button>
+            </form>
+
+            <div id="error-msg" style="color: #ef4444; margin-top: 1rem; text-align: center;"></div>
+
+            <p style="text-align: center; margin-top: 1.5rem; color: #94a3b8;">
+                Already registered? <a href="./login.html?role=mentor" style="color: #6c63ff; text-decoration: none;">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const department = document.getElementById('department').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-msg');
+            errorMsg.innerText = '';
+
+            try {
+                await API.post('/auth/mentor/register', { name, email, department, password });
+                alert('Mentor registered successfully! You can now login.');
+                window.location.href = './login.html?role=mentor';
+            } catch (error) {
+                errorMsg.innerText = error.message;
+            }
+        });
+    </script>
+</body>
+</html>

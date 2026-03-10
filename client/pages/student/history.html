@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - Student</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/main.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+</head>
+<body class="dashboard-layout">
+    
+    <aside class="sidebar glass">
+        <div class="logo">
+            <h2>VNR<span>🛡️</span></h2>
+            <p>Student Portal</p>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="idcard.html">Digital ID Card</a></li>
+            <li><a href="gatepass.html">Gate Pass</a></li>
+            <li><a href="history.html" class="active">History</a></li>
+        </ul>
+        <button onclick="logout()" class="btn-outline w-full" style="margin-top:auto">Logout</button>
+    </aside>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <h2>Entry/Exit History</h2>
+        </div>
+
+        <div class="table-container glass">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                    </tr>
+                </thead>
+                <tbody id="hist-table">
+                </tbody>
+            </table>
+        </div>
+        
+        <script src="../../js/api.js"></script>
+        <script>
+            async function loadHistory() {
+                try {
+                    const logs = await API.get('/student/history');
+                    const tbody = document.getElementById('hist-table');
+                    tbody.innerHTML = logs.map(log => `
+                        <tr>
+                            <td>${new Date(log.createdAt).toLocaleDateString()}</td>
+                            <td>${log.entryTime ? new Date(log.entryTime).toLocaleTimeString() : '-'}</td>
+                            <td>${log.exitTime ? new Date(log.exitTime).toLocaleTimeString() : 'In Campus'}</td>
+                        </tr>
+                    `).join('');
+                } catch(e) { console.error(e); }
+            }
+            loadHistory();
+        </script>
+    </main>
+</body>
+</html>
